@@ -1,0 +1,20 @@
+node_modules
+dist
+dist-ssr
+.DS_Store
+*.local
+.vite
+.tmp
+
+# --- Capacitor / Android (generated) ---
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/capacitor-cordova-android-plugins/build/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/res/xml/config.xml.bak
+*.apk
+*.aab
