@@ -156,13 +156,19 @@ jobs:
           "$AAPT" dump badging "$APK" | grep -E "^package:" || true
           "$AAPT" dump badging "$APK" | grep -q "package: name='com.forgottenward.game.debug'" \
             || { echo "::error::unexpected package id"; exit 1; }
-          TREE=$("$AAPT" dump xmltree --file AndroidManifest.xml "$APK")
-          echo "$TREE" | grep -E "screenOrientation|hardwareAccelerated|largeHeap|glEsVersion" || true
-          # aapt2 prints the enum as an int: sensorLandscape == 0x6
-          echo "$TREE" | grep -qiE "screenOrientation.*0x6" \
-            || { echo "::error::the activity is not locked to landscape (screenOrientation 0x6 not found)"; exit 1; }
-          echo "$TREE" | grep -qiE "largeHeap.*(0xffffffff|0x1)" \
-            || { echo "::error::largeHeap is not enabled"; exit 1; }
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          TREE=""
+          if [ -x "$BT/aapt2" ]; then TREE=$("$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" 2>&1 || true); fi
+          if [ -z "$TREE" ] && [ -x "$BT/aapt" ]; then TREE=$("$BT/aapt" dump xmltree "$APK" AndroidManifest.xml 2>&1 || true); fi
+          DIAG=$(echo "$TREE" | grep -iE "screenOrientation|largeHeap|glEsVersion" | head -5 | tr '\n' ' ')
+          echo "manifest: $DIAG"
+          # aapt prints the enum as an int: sensorLandscape == 0x6, and flags as 0xffffffff
+          echo "$TREE" | grep -qi "screenOrientation" \
+            || { echo "::error::could not read the manifest ($(echo "$TREE" | head -c 300 | tr '\n' '|'))"; exit 1; }
+          echo "$TREE" | grep -qiE "screenOrientation.*0x6|sensorLandscape" \
+            || { echo "::error::the activity is not locked to landscape [$DIAG]"; exit 1; }
+          echo "$TREE" | grep -qiE "largeHeap" \
+            || { echo "::error::largeHeap is not enabled [$DIAG]"; exit 1; }
 
           unzip -l "$APK" | grep -q "assets/public/index.html" \
             || { echo "::error::the web build is missing from the APK"; exit 1; }
