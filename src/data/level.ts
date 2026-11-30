@@ -304,6 +304,7 @@ const firstThings: ThingDef[] = [
   { id: 'th1_records_cab', kind: 'cabinet', floor: 1, x: 15.2, z: 9.0, rot: 0, collider: true },
   { id: 'th1_note_tape', kind: 'note', floor: 1, x: 15.2, z: 8.5, doc: 'doc_tape1', y: 1.05 },
   { id: 'th1_tape1', kind: 'tape', floor: 1, x: 12.2, z: 8.8, y: 1.05, item: 'tape_1', data: { label: 'Dictation Tape I' } },
+  { id: 'th1_creature_suit', kind: 'creature', floor: 1, x: -8.6, z: 6.4, rot: 2.5, collider: true, data: { asset: 'zombie_in_suit', height: 1.75 } },
   { id: 'th1_batt_records', kind: 'battery', floor: 1, x: 11.0, z: 9.4, y: 1.0, item: 'battery' },
 ];
 
@@ -378,6 +379,8 @@ const secondThings: ThingDef[] = [
   { id: 'th2_note_restricted', kind: 'note', floor: 2, x: 13.2, z: 2.4, doc: 'doc_restricted', y: 0.95 },
   { id: 'th2_tape3', kind: 'tape', floor: 2, x: 15.0, z: 0.4, y: 1.05, item: 'tape_3', data: { label: 'Dictation Tape III' } },
   { id: 'th2_keypad_lab', kind: 'keypad', floor: 2, x: 10.35, z: 5.4, y: 1.35, rot: -Math.PI / 2, data: { code: '4408', opens: 'code_lab', label: 'Isolation Hall Keypad' } },
+  { id: 'th2_creature_patient', kind: 'creature', floor: 2, x: -13.2, z: 3.4, rot: 1.7, collider: true, data: { asset: 'patient_zombie', height: 1.72 } },
+  { id: 'th2_creature_spider', kind: 'creature', floor: 2, x: 14.3, z: 6.6, y: 2.35, rot: -1.1, data: { asset: 'spider', height: 0.75 } },
   { id: 'th2_batt_restricted', kind: 'battery', floor: 2, x: 11.0, z: 5.4, y: 1.0, item: 'battery' },
 ];
 
@@ -467,6 +470,8 @@ const basementThings: ThingDef[] = [
   { id: 'thb_tunnel_terminal', kind: 'terminal', floor: -1, x: 15.2, z: 8.0, rot: -Math.PI / 2, collider: true, data: { label: 'Blast Door Override' } },
   { id: 'thb_tunnel_valve4', kind: 'valve', floor: -1, x: 4.4, z: 5.0, y: 1.2, rot: Math.PI / 2, data: { valve: 4, door: 'evidence_complete' } },
   { id: 'thb_note_tunnel', kind: 'note', floor: -1, x: 12.4, z: 5.4, doc: 'doc_tunnel', y: 1.0 },
+  { id: 'thb_creature_subject', kind: 'creature', floor: -1, x: -6.4, z: 5.6, rot: -0.7, collider: true, data: { asset: 'demon_creature', height: 2.15 } },
+  { id: 'thb_creature_cold', kind: 'creature', floor: -1, x: 13.4, z: -8.6, rot: 0.9, data: { asset: 'crawler', height: 1.3, lying: true } },
   { id: 'thb_crate_tunnel', kind: 'crate', floor: -1, x: 6.0, z: 8.4, collider: true },
   { id: 'thb_batt_tunnel', kind: 'battery', floor: -1, x: 15.4, z: 1.0, y: 1.0, item: 'battery' },
   { id: 'thb_escape_light', kind: 'lightPole', floor: -1, x: 0, z: 30.0, y: 2.2, data: { color: '#ff6a3a', intensity: 2.4, flicker: true } },

@@ -12,6 +12,8 @@ import { boxesToGeometry, slabBoxes } from '../src/systems/geo';
 import { useGame, runtime } from '../src/systems/store';
 import { getInteractables, promptFor } from '../src/systems/interactions';
 import { OBJECTIVE_ORDER, QUALITY, DIFFICULTY } from '../src/data/gameConfig';
+// @ts-ignore — node builtins; this repo ships no @types/node (the tools are bundled by esbuild)
+import { existsSync, readFileSync } from 'node:fs';
 
 // minimal browser globals for the store/save code paths
 const mem = new Map<string, string>();
@@ -58,7 +60,7 @@ for (const f of FLOORS) {
     if (t.item) check(`item ${t.id} is defined`, !!ITEMS[t.item], String(t.item));
   }
 }
-check('thing count is stable', thingCount === 126, String(thingCount));
+check('thing count is stable', thingCount === 131, String(thingCount));
 check('every door is at least 0.9 m wide', ALL_DOORS.every((d) => d.width >= 0.9), 'narrow doorway');
 check('every door is at least 1.9 m tall', ALL_DOORS.every((d) => (d.height ?? 2.25) >= 1.9));
 check('spawn stands inside a room', (() => {
@@ -171,6 +173,66 @@ for (const p of PATROL_ROUTE) {
 for (const [k, e] of Object.entries(ENEMY_SPAWNS)) {
   const onFloor = FLOORS.some((f) => f.rooms.some((r) => e.x > r.rect.x0 && e.x < r.rect.x1 && e.z > r.rect.z0 && e.z < r.rect.z1));
   check(`enemy spawn ${k} is inside a room`, onFloor);
+}
+
+/* ------------------------------------------------------------- packaging */
+section('android packaging');
+{
+  const required = [
+    'capacitor.config.ts',
+    'android/app/src/main/AndroidManifest.xml',
+    'android/app/src/main/java/com/forgottenward/game/MainActivity.java',
+    'android/app/src/main/res/values/styles.xml',
+    'android/gradle/wrapper/gradle-wrapper.jar',
+    'android/app/build.gradle',
+    '.github/workflows/android-apk.yml',
+    'tools/make-android-icons.mjs',
+    'public/manifest.webmanifest',
+    'public/icon-192.png',
+    'public/icon-512.png',
+  ];
+  for (const f of required) check(`exists: ${f}`, existsSync(f), f);
+
+  const manifest = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
+  check('app is locked to landscape', manifest.includes('sensorLandscape'));
+  check('app enables hardware acceleration', manifest.includes('hardwareAccelerated="true"'));
+  check('app requests a large heap for the textures', manifest.includes('largeHeap="true"'));
+  check('app needs OpenGL ES 3', manifest.includes('glEsVersion="0x00030000"'));
+
+  const activity = readFileSync('android/app/src/main/java/com/forgottenward/game/MainActivity.java', 'utf8');
+  check('activity keeps the screen awake', activity.includes('FLAG_KEEP_SCREEN_ON'));
+  check('activity hides the system bars', activity.includes('SYSTEM_UI_FLAG_IMMERSIVE_STICKY'));
+
+  const cap = readFileSync('capacitor.config.ts', 'utf8');
+  check('capacitor ships the dist folder', /webDir:\s*'dist'/.test(cap));
+  check('capacitor uses a secure https scheme', /androidScheme:\s*'https'/.test(cap));
+
+  const wf = readFileSync('.github/workflows/android-apk.yml', 'utf8');
+  check('workflow builds a debug apk', wf.includes('assembleDebug'));
+  check('workflow uploads the apk', wf.includes('upload-artifact'));
+  check('workflow syncs the web build', wf.includes('cap sync android'));
+  check('workflow can sign with a keystore', wf.includes('ANDROID_KEYSTORE_BASE64'));
+
+  for (const d of ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi']) {
+    for (const f of ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png']) {
+      check(`icon ${d}/${f}`, existsSync(`android/app/src/main/res/mipmap-${d}/${f}`));
+    }
+  }
+
+  // every manifest entry points at a file that exists in the repo (catches a 404 on device)
+  for (const a of ASSETS) {
+    const rel = a.url.replace(/^\.?\//, '');
+    check(`asset file shipped: ${a.key}`, existsSync(`public/${rel}`), rel);
+  }
+
+  // every static creature points at a model that is actually shipped
+  const creatures = FLOORS.flatMap((f) => f.things.filter((t) => t.kind === 'creature'));
+  check('static creatures are placed', creatures.length >= 4, String(creatures.length));
+  for (const c of creatures) {
+    const key = String(c.data?.asset ?? '');
+    check(`creature ${c.id} uses a shipped model`, !!ASSET_BY_KEY[key], key);
+    check(`creature ${c.id} has a sane height`, Number(c.data?.height ?? 1.7) > 0.4);
+  }
 }
 
 /* ---------------------------------------------------------- built geometry */

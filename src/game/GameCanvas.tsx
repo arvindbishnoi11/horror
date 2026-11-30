@@ -14,6 +14,7 @@ import { Lighting } from './level/Lighting';
 import { audio } from '../systems/AudioEngine';
 import { qualityPreset, runtime, useGame } from '../systems/store';
 import { roomAt } from '../systems/LevelGeometry';
+import { watchContextLoss } from '../systems/platform';
 
 /* -------------------------------------------------------------------------- */
 /* world systems                                                               */
@@ -221,6 +222,7 @@ export function GameCanvas() {
       camera={{ fov: 72, near: 0.05, far: 160, position: [0, 1.6, 70] }}
       gl={{ antialias: quality.id !== 'low', powerPreference: 'high-performance', alpha: false, stencil: false }}
       onCreated={({ gl, scene }) => {
+        watchContextLoss(gl);
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.02;
         gl.shadowMap.type = THREE.PCFSoftShadowMap;

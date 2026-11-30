@@ -5,6 +5,7 @@ import { QUALITY, DIFFICULTY } from '../data/gameConfig';
 import { FLOOR_NAMES } from '../data/level';
 import { audio } from '../systems/AudioEngine';
 import { submitKeypad } from '../systems/interactions';
+import { canFitBattery, fitBattery } from '../systems/actions';
 import { REJECTED_ASSETS, ASSETS } from '../data/assetManifest';
 
 /* -------------------------------------------------------------------------- */
@@ -288,6 +289,15 @@ export function InventoryScreen() {
                     <b>{def?.name ?? id}</b>
                     {n > 1 ? <span className="count">×{n}</span> : null}
                     <p>{def?.description ?? ''}</p>
+                    {id === 'battery' ? (
+                      <button
+                        className="btn small use-item"
+                        disabled={!canFitBattery()}
+                        onClick={() => fitBattery()}
+                      >
+                        {canFitBattery() ? 'Fit to torch' : 'Torch full'}
+                      </button>
+                    ) : null}
                   </div>
                 </div>
               );

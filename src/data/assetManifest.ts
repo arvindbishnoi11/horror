@@ -77,6 +77,11 @@ export const ASSETS: AssetEntry[] = [
   { key: 'spider', url: `${M}/creatures/skeletal_spider.glb`, group: 'creature', size: [0.8, 1, 0.98] },
   { key: 'mummy', url: `${M}/creatures/mummy_prop.glb`, group: 'creature', size: [0.29, 1, 0.38] },
   { key: 'patient_zombie', url: `${M}/creatures/zombie_character_3.glb`, group: 'creature', size: [0.22, 1, 0.75] },
+  { key: 'zombie_in_suit', url: `${M}/creatures/zombie_in_suit.glb`, group: 'creature', size: [0.23, 1, 0.34] },
+  {
+    key: 'demon_creature', url: `${M}/creatures/demon_creature.glb`, group: 'creature',
+    size: [1, 1, 1], note: 'ECHO subject — set piece in the experiment hall.',
+  },
 ];
 
 export const ASSET_BY_KEY: Record<string, AssetEntry> = Object.fromEntries(ASSETS.map((a) => [a.key, a]));

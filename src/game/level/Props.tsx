@@ -192,6 +192,42 @@ function Corpse({ rot = 0 }: { rot?: number }) {
   );
 }
 
+/**
+ * Static creature dressing: the repository ships seven rigged creatures, this
+ * uses the ones that are not the Warden as set pieces (a patient in a cell, a
+ * researcher at his desk, the ECHO subject, something in cold storage).
+ */
+function CreatureProp({ thing }: { thing: ThingDef }) {
+  const key = String(thing.data?.asset ?? 'patient_zombie');
+  const entry = ASSET_BY_KEY[key] ?? ASSET_BY_KEY.patient_zombie;
+  const { scene } = useGLTF(entry.url, false, true);
+  const height = Number(thing.data?.height ?? 1.7);
+  const unit = entry.size?.[1] || 1;
+  const scale = height / unit;
+  const lying = !!thing.data?.lying;
+  const clone = useMemo(() => {
+    const c = scene.clone(true);
+    c.traverse((o: any) => {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = false;
+        o.frustumCulled = true;
+      }
+    });
+    return c;
+  }, [scene]);
+  return (
+    <group rotation={[0, thing.rot ?? 0, 0]} position={[0, thing.y ?? 0, 0]}>
+      <primitive
+        object={clone}
+        scale={scale}
+        rotation={lying ? [-Math.PI / 2, 0, 0] : [0, 0, 0]}
+        position={lying ? [0, 0.26, 0] : [0, 0, 0]}
+      />
+    </group>
+  );
+}
+
 /* ------------------------------------------------------------ interactables */
 
 function Note({ y = 0.9 }: { y?: number }) {
@@ -500,6 +536,7 @@ export function ThingView({ thing, floorY }: { thing: ThingDef; floorY: number }
       case 'gurney': return <Gurney rot={rot} />;
       case 'sink': return <Sink rot={rot} />;
       case 'corpse': return <Corpse rot={rot} />;
+      case 'creature': return <CreatureProp thing={thing} />;
       case 'note': return <Note y={thing.y ?? 0.9} />;
       case 'key': return <KeyPickup y={thing.y ?? 1.0} />;
       case 'battery': return <BatteryPickup y={thing.y ?? 1.0} />;
@@ -602,6 +639,7 @@ const SIZES: Record<string, [number, number, number]> = {
   gurney: [0.86, 0.7, 1.95],
   sink: [0.72, 1.0, 0.5],
   generator: [1.7, 1.6, 1.1],
+  creature: [0.7, 1.5, 0.7],
   terminal: [1.0, 1.3, 0.6],
 };
 

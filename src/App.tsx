@@ -4,6 +4,7 @@ import { ASSETS } from './data/assetManifest';
 import { useGame } from './systems/store';
 import { attachInput, input, releasePointer, resetInput } from './systems/input';
 import { audio } from './systems/AudioEngine';
+import { initPlatform, platform, syncWakeLock } from './systems/platform';
 import { GameCanvas } from './game/GameCanvas';
 import { HUD } from './ui/HUD';
 import { TouchControls } from './ui/TouchControls';
@@ -34,6 +35,16 @@ class SceneBoundary extends Component<{ children: ReactNode }, { error: Error | 
   }
 }
 
+/** phones held upright get a gentle nudge; the APK is locked to landscape */
+function RotateHint() {
+  return (
+    <div className="rotate-hint">
+      <div className="rotate-icon" />
+      <span>Turn the phone sideways — the ward is wider than it is tall.</span>
+    </div>
+  );
+}
+
 export function App() {
   const phase = useGame((s) => s.phase);
   const isTouch = useGame((s) => s.isTouch);
@@ -52,16 +63,24 @@ export function App() {
     preloaded.current = true;
     refreshSaveFlag();
 
-    const coarse = typeof window !== 'undefined' &&
-      (window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window);
-    setIsTouch(coarse);
-    if (coarse) {
-      // mobile-first defaults: fewer lights, no shadows
-      const s = useGame.getState().settings;
-      if (s.quality === 'medium') setSettings({ quality: 'low', sensitivity: 1.35, showFps: false });
-    }
+    initPlatform().then((p) => {
+      const coarse = p.touch || p.native;
+      setIsTouch(coarse);
+      document.documentElement.classList.toggle('is-mobile', coarse);
+      if (coarse) {
+        // mobile-first defaults: fewer lights, no shadows, bigger look input
+        const s = useGame.getState().settings;
+        if (s.quality === 'medium') setSettings({ quality: 'low', sensitivity: 1.35, showFps: false });
+      }
+    });
 
     setBoot(0.03, 'Opening the case file…');
+
+    // paint the procedural materials while the loading screen is up so the
+    // first frame of the game does not stall (mobile WebViews are unforgiving)
+    setTimeout(() => {
+      import('./systems/materials').then((m) => { try { m.getMaterials(); } catch { /* ignore */ } }).catch(() => {});
+    }, 60);
     let done = 0;
     const total = ASSETS.length;
     for (const a of ASSETS) {
@@ -102,6 +121,11 @@ export function App() {
     tick();
     return () => { cancelled = true; };
   }, [phase, progress.loaded, progress.total]);
+
+  /* --------------------------------------------------------- keep awake */
+  useEffect(() => {
+    syncWakeLock(phase === 'playing');
+  }, [phase]);
 
   /* ----------------------------------------------------------- input setup */
   useEffect(() => {
@@ -167,6 +191,7 @@ export function App() {
 
       {showHud ? <HUD /> : null}
       {showHud && isTouch ? <TouchControls /> : null}
+      {isTouch && !platform.native && inGame ? <RotateHint /> : null}
 
       {phase === 'paused' ? <PauseScreen /> : null}
       {phase === 'inventory' ? <InventoryScreen /> : null}

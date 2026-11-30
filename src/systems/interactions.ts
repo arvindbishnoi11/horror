@@ -45,6 +45,7 @@ function thingLabel(t: ThingDef): string {
     case 'valve': return 'Turn coolant valve';
     case 'terminal': return `Use ${t.data?.label ?? 'terminal'}`;
     case 'corpse': return 'Inspect body';
+    case 'creature': return 'Look closer';
     case 'gurney': return 'Inspect gurney';
     case 'locker': return 'Open locker';
     case 'cabinet': return 'Search cabinet';
@@ -279,6 +280,8 @@ export function interact() {
       s.notify('Rotting cardboard, mould in the shape of fingers.', 'info');
     } else if (t.kind === 'gurney') {
       s.notify('The straps have been cut from the inside.', 'info');
+    } else if (t.kind === 'creature') {
+      s.notify('It does not move. It does not breathe. The eyes follow you anyway.', 'warn');
     } else if (t.kind === 'desk') {
       s.notify('Drawers emptied in a hurry.', 'info');
     } else {

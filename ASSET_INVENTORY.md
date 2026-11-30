@@ -84,11 +84,14 @@ All 21 are placed in the cemetery (`src/game/level/Cemetery.tsx`). Repeated piec
 | --- | --- | --- | --- |
 | `warden` | `bone_crawler_creature.glb` | 296 | **The Warden** — the game's hunter, scaled 2.15, with procedural leg/spine/head animation driven from its bone names. |
 | `mummy` | `mummy_prop.glb` | 244 | The `corpse` prop used on gurneys, floors and the morgue slabs. |
-| `crawler` | `horror_creature.glb` | 180 | Ambient set dressing; the model used by the apparition silhouettes. |
-| `spider` | `skeletal_spider.glb` | 296 | Ambient set dressing entry in the manifest (small props). |
-| `patient_zombie` | `zombie_character_3.glb` | 232 | Ambient set dressing entry in the manifest. |
-| `demon_creature` | `demon_creature.glb` | 1.2 MB | Converted and available; not placed — reserved for a second creature. |
-| `zombie_in_suit` | `zombie_in_suit.glb` | 216 KB | Converted and available; not placed — reserved for a second creature. |
+| `crawler` | `horror_creature.glb` | 180 | Two uses: the apparition silhouettes, and a body lying in Cold Storage (`thb_creature_cold`). |
+| `spider` | `skeletal_spider.glb` | 296 | A 0.75 m specimen fixed to the wall of the Restricted Laboratory at 2.35 m. |
+| `patient_zombie` | `zombie_character_3.glb` | 232 | A patient standing in the Isolation Cells (`th2_creature_patient`), inspectable. |
+| `demon_creature` | `demon_creature.glb` | 1.2 MB | The ECHO subject in the Experiment Hall (`thb_creature_subject`), 2.15 m tall. |
+| `zombie_in_suit` | `zombie_in_suit.glb` | 216 KB | The researcher who never left his desk, Research Office (`th1_creature_suit`). |
+
+All five static creatures are `creature` things: they load the shipped GLB, are scaled from their measured
+bounds to a real height, cast shadows and can be inspected (their reading never moves).
 
 ## Rejected or unused source assets
 

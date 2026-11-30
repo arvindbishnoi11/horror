@@ -105,7 +105,9 @@ export type ThingKind =
   | 'lightPole'
   | 'sign'
   | 'blood'
-  | 'graffiti';
+  | 'graffiti'
+  /** a rigged creature shipped in the repo, used as a static set piece */
+  | 'creature';
 
 export interface ThingDef {
   id: string;

@@ -44,9 +44,17 @@ On a phone or tablet the game shows:
 | `▦` | bottom right | open the pack |
 | `II` | bottom right | pause |
 
-Buttons are 62 px circles with safe-area padding for notched screens. The HUD scales down and the key legend
-is hidden on small screens. Quality defaults to **Low** on coarse-pointer devices (no shadows, two dynamic
-lights, reduced resolution) and can be raised in Settings.
+Buttons are 62 px circles (52 px on short landscape screens) with safe-area padding for notched screens. The
+HUD scales down, the key legend is hidden, and the thumb-stick shrinks a little on short screens. Quality
+defaults to **Low** on coarse-pointer devices (no shadows, two dynamic lights, reduced resolution) and can be
+raised in Settings.
+
+In the Android build the game is locked to landscape, the system bars are hidden, the screen stays awake and
+the hardware **back** button pauses the game (from the main menu, press it twice to leave). On a browser in
+portrait you get a "turn the phone sideways" card — the game itself always runs in landscape.
+
+**Batteries on touch:** there is no `R` key, so open the pack (`▦`) and press **Fit to torch** on a battery
+cell. The button is disabled while the torch is already full.
 
 ## Settings that change how it feels
 

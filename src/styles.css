@@ -18,6 +18,13 @@
 
 html, body, #root { height: 100%; margin: 0; }
 
+html, body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 body {
   background: #04060a;
   color: var(--ink);
@@ -227,6 +234,7 @@ kbd {
 .item-card b { font-size: 13px; letter-spacing: 0.04em; }
 .item-card p { margin: 4px 0 0; font-size: 11.5px; color: #8b857b; line-height: 1.5; }
 .item-card .count { margin-left: 6px; color: var(--dim); font-size: 12px; }
+.use-item { margin-top: 8px; }
 .item-icon {
   width: 34px; height: 34px; flex: 0 0 34px; border: 1px solid rgba(207,198,178,0.25);
   background: radial-gradient(circle at 35% 30%, #3a3f42, #14181a);
@@ -481,11 +489,41 @@ code { font-family: ui-monospace, monospace; font-size: 0.88em; color: #b8a98a; 
 }
 
 @media (max-height: 520px) {
+  .hud-keys { display: none; }
+  .stick { width: 96px; height: 96px; bottom: 66px; }
+  .stick-knob { width: 38px; height: 38px; margin: -19px 0 0 -19px; }
+  .tbtn { width: 52px; height: 52px; font-size: 13px; }
+  .touch-actions { grid-template-columns: repeat(2, 52px); gap: 6px; right: 10px; }
+  .hud-bars { width: 130px; }
   .menu-left { padding: 3vh 6vw; }
   .title { font-size: clamp(1.6rem, 5vw, 2.6rem); }
   .tagline { display: none; }
   .footnote { display: none; }
 }
+
+/* portrait phone nudge (the Android build is locked to landscape) */
+.rotate-hint {
+  position: absolute; inset: 0; z-index: 70;
+  display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  padding: 30px; text-align: center;
+  background: radial-gradient(circle at 50% 40%, #0c1114, #04060a 70%);
+  font-size: 13px; letter-spacing: 0.08em; color: #a8a19a; line-height: 1.6;
+}
+.rotate-hint .rotate-icon {
+  width: 54px; height: 82px; border: 2px solid rgba(207,198,178,0.5); border-radius: 9px;
+  position: relative; animation: rotatePhone 3s ease-in-out infinite;
+}
+.rotate-hint .rotate-icon::after {
+  content: ''; position: absolute; left: 50%; bottom: 6px; width: 14px; height: 2px;
+  transform: translateX(-50%); background: rgba(207,198,178,0.5);
+}
+@keyframes rotatePhone {
+  0%, 30% { transform: rotate(0deg); }
+  60%, 100% { transform: rotate(-90deg); }
+}
+.is-mobile.native .rotate-hint { display: none; }
+.is-mobile .rotate-hint { display: flex; }
+@media (orientation: landscape) { .is-mobile .rotate-hint { display: none; } }
 
 /* safe areas for notched phones */
 .is-touch .hud-bars { bottom: max(14px, env(safe-area-inset-bottom)); left: max(14px, env(safe-area-inset-left)); }

@@ -8,6 +8,7 @@ import { input, sampleInput, touchInput } from '../systems/input';
 import { runtime, useGame, qualityPreset } from '../systems/store';
 import { findTarget, interact, promptFor } from '../systems/interactions';
 import { audio } from '../systems/AudioEngine';
+import { fitBattery, toggleFlashlight } from '../systems/actions';
 import { roomAt } from '../systems/LevelGeometry';
 import { getMaterials } from '../systems/materials';
 
@@ -274,25 +275,11 @@ export function Player() {
     // flashlight ---------------------------------------------------------
     if (input.flashlightPressed) {
       input.flashlightPressed = false;
-      if (runtime.battery > 0.5) {
-        s.setFlashlight(!runtime.flashlightOn);
-        audio.click();
-      } else {
-        s.notify('The torch is dead. You need a battery cell.', 'warn');
-      }
+      toggleFlashlight();
     }
     if (input.reloadPressed) {
       input.reloadPressed = false;
-      if (s.hasItem('battery') && runtime.battery < FLASHLIGHT.maxCharge - 2) {
-        s.removeItem('battery', 1);
-        s.setBattery(Math.min(FLASHLIGHT.maxCharge, runtime.battery + FLASHLIGHT.batteryCharge));
-        audio.click();
-        s.notify('Battery swapped', 'info');
-      } else if (!s.hasItem('battery')) {
-        s.notify('No spare battery cells', 'warn');
-      } else {
-        s.notify('The battery is still full', 'info');
-      }
+      fitBattery();
     }
 
     if (runtime.flashlightOn && runtime.battery > 0) {

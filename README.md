@@ -13,9 +13,16 @@ npm install
 npm run dev          # http://localhost:5173
 npm run build        # production build in dist/
 npm run preview      # serve the production build
+
+npm run android:sync # web build + copy into the Android project
 ```
 
 Open it in Chrome, Edge, Firefox or Safari (desktop or phone). Click once to capture the mouse.
+
+**On Android there is an APK.** The game is wrapped with Capacitor, so the same build runs offline inside an
+Android app with touch controls, landscape lock and the back button wired up. A GitHub Action builds it:
+*Actions ▸ Android APK ▸ Run workflow*, or push a `v*` tag to get a signed APK on the release. Full
+instructions: [ANDROID.md](ANDROID.md).
 
 ---
 
@@ -54,6 +61,10 @@ lanterns that follows you between rooms, floor-by-floor fog, dust motes, film gr
 that tightens as your health drops, and a completely synthesised score and soundscape (Web Audio: wind,
 drips, HV hum, distant impacts, HRTF-panned footsteps and breathing). No audio files to download.
 
+**Every model.** All seven creatures and 21 graveyard props are used: the Warden hunts you, the mummies are
+corpses, and the patient, the researcher, the ECHO subject, the crawler and the spider are set pieces you can
+walk up to and inspect — six rigged creatures that would otherwise never leave the repository.
+
 **Every screen.** Loading screen with real asset progress, main menu, how-to-play, settings (sensitivity,
 volumes, quality, difficulty, invert-Y, head bob, FPS, auto-quality), pause menu with save, inventory with
 items, read documents and case notes, document reader, keypad, death screen, ending and credits.
@@ -62,8 +73,10 @@ items, read documents and case notes, document reader, keypad, death screen, end
 tab is hidden. The save records position, floor, look direction, health, battery, inventory, flags, door
 states, documents read, objective, difficulty, settings, collected props and fired events.
 
-**Phones.** A thumb-stick, a drag-to-look pad and five action buttons appear on coarse-pointer devices;
-the quality preset drops to Low automatically. Nothing is desktop-only except the debug overlay.
+**Phones and the APK.** A thumb-stick, a drag-to-look pad and five labelled action buttons appear on
+coarse-pointer devices; quality drops to Low automatically; batteries can be fitted from the pack (no `R` key
+needed); the display is kept awake, the back button pauses, and the app saves when it goes to the background.
+The Android build is fully offline. Nothing is desktop-only except the debug overlay.
 
 ---
 
@@ -94,8 +107,10 @@ src/
   game/         R3F scene: Player, Enemy, level/ (geometry, props, cemetery, lighting)
   ui/           HUD, screens (menus, pack, reader, keypad), touch controls
   App.tsx       boot, loading, routing between the 3D scene and the UI
-tools/          asset pipeline, level validator, headless tests
+tools/          asset pipeline, level validator, headless tests, icon generator
 public/assets/  the converted glTF models actually shipped
+android/        Capacitor Android project (generated web assets are git-ignored)
+.github/        the APK build workflow
 ```
 
 ## Verification
@@ -113,6 +128,7 @@ the game uses.
 
 ## Documentation
 
+- [ANDROID.md](ANDROID.md) — build the APK from GitHub Actions or locally, signing, phone controls.
 - [LEVEL_MAP.md](LEVEL_MAP.md) — every room, door, lock, key item, stair and the full progression chain.
 - [ASSET_INVENTORY.md](ASSET_INVENTORY.md) — every model in the repository: converted, used, or rejected and why.
 - [CONTROLS.md](CONTROLS.md) — keyboard, mouse, touch and debug keys.
