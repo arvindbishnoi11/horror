@@ -146,6 +146,37 @@ jobs:
             -PversionName="${{ steps.version.outputs.name }}" \
             -PversionCode="${{ steps.version.outputs.code }}"
 
+      # Prove the APK is actually installable and carries every model before it is published.
+      - name: Verify the APK contents
+        run: |
+          set -e
+          APK=$(ls android/app/build/outputs/apk/debug/*.apk | head -1)
+          echo "APK: $APK"
+          AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt2"
+          "$AAPT" dump badging "$APK" | grep -E "^package:" || true
+          "$AAPT" dump badging "$APK" | grep -q "package: name='com.forgottenward.game.debug'" \
+            || { echo "::error::unexpected package id"; exit 1; }
+          "$AAPT" dump xmltree --file AndroidManifest.xml "$APK" | grep -q "sensorLandscape" \
+            || { echo "::error::the activity is not locked to landscape"; exit 1; }
+
+          unzip -l "$APK" | grep -q "assets/public/index.html" \
+            || { echo "::error::the web build is missing from the APK"; exit 1; }
+          unzip -p "$APK" assets/public/index.html | grep -q '\./assets/' \
+            || { echo "::error::index.html uses absolute asset paths - the WebView would 404"; exit 1; }
+
+          MODELS=$(unzip -l "$APK" | grep -c "assets/public/assets/models/.*\.glb" || true)
+          CREATURES=$(unzip -l "$APK" | grep -c "assets/public/assets/models/creatures/.*\.glb" || true)
+          echo "models in APK: $MODELS (creatures: $CREATURES)"
+          [ "$MODELS" -ge 28 ] || { echo "::error::expected at least 28 models inside the APK, found $MODELS"; exit 1; }
+          [ "$CREATURES" -ge 7 ] || { echo "::error::creature models missing from the APK"; exit 1; }
+          for f in zombie_in_suit demon_creature skeletal_spider; do
+            unzip -l "$APK" | grep -q "creatures/$f.glb" \
+              || { echo "::error::$f.glb missing from the APK"; exit 1; }
+          done
+          unzip -l "$APK" | grep -q "assets/public/assets/models/props/stone_tombstone.glb" \
+            || { echo "::error::cemetery props missing from the APK"; exit 1; }
+          echo "APK verified: $(du -h "$APK" | cut -f1)"
+
       - name: Collect APKs
         run: |
           mkdir -p artifacts
