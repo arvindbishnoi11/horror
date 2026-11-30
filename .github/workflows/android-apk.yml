@@ -57,18 +57,41 @@ jobs:
           cache: npm
 
       - name: JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
 
+      # ubuntu-latest already ships the Android SDK; locate it instead of pulling
+      # in a third-party setup action (they break when the runner moves to a new Node).
       - name: Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          set -e
+          if [ -z "${ANDROID_HOME:-}" ]; then
+            for d in /usr/local/lib/android/sdk "$HOME/Android/Sdk" /opt/android-sdk; do
+              if [ -d "$d" ]; then
+                export ANDROID_HOME="$d"
+                break
+              fi
+            done
+          fi
+          if [ -z "${ANDROID_HOME:-}" ]; then
+            echo "::error::No Android SDK found on the runner."
+            exit 1
+          fi
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "Using $ANDROID_HOME"
+          ls "$ANDROID_HOME"
 
       - name: Android SDK packages
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" \
+            || echo "::warning::sdkmanager install failed - falling back to the preinstalled SDK packages"
+          sdkmanager --list_installed 2>/dev/null | grep -E "platforms;android-3|build-tools;3" || true
 
       - name: Gradle cache
         uses: gradle/actions/setup-gradle@v4
