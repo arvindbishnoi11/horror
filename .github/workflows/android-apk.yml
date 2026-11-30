@@ -5,6 +5,7 @@ name: Android APK
 #  • Actions ▸ Android APK ▸ Run workflow   → the APK is attached to the run
 #  • push a tag like v1.0.0                 → the APK is attached to a GitHub Release
 #  • push to main                           → a debug APK is built for testing
+#  • any pull request against main          → a debug APK is built for review
 #
 # Signing is optional: add the four secrets below and the release APK is signed
 # with your own keystore, otherwise only the (installable) debug APK is produced.
@@ -22,6 +23,8 @@ on:
         default: '1.0.0'
   push:
     tags: ['v*']
+    branches: [main]
+  pull_request:
     branches: [main]
 
 permissions:
