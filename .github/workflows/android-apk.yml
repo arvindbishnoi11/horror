@@ -165,9 +165,9 @@ jobs:
           # aapt prints the enum as an int: sensorLandscape == 0x6, and flags as 0xffffffff
           echo "$TREE" | grep -qi "screenOrientation" \
             || { echo "::error::could not read the manifest ($(echo "$TREE" | head -c 300 | tr '\n' '|'))"; exit 1; }
-          echo "$TREE" | grep -qiE "screenOrientation.*0x6|sensorLandscape" \
+          echo "$TREE" | grep -qiE "screenOrientation.*= *(6|0x6)\b" \
             || { echo "::error::the activity is not locked to landscape [$DIAG]"; exit 1; }
-          echo "$TREE" | grep -qiE "largeHeap" \
+          echo "$TREE" | grep -qiE "largeHeap.*=(true|0xffffffff)" \
             || { echo "::error::largeHeap is not enabled [$DIAG]"; exit 1; }
 
           unzip -l "$APK" | grep -q "assets/public/index.html" \
