@@ -156,8 +156,13 @@ jobs:
           "$AAPT" dump badging "$APK" | grep -E "^package:" || true
           "$AAPT" dump badging "$APK" | grep -q "package: name='com.forgottenward.game.debug'" \
             || { echo "::error::unexpected package id"; exit 1; }
-          "$AAPT" dump xmltree --file AndroidManifest.xml "$APK" | grep -q "sensorLandscape" \
-            || { echo "::error::the activity is not locked to landscape"; exit 1; }
+          TREE=$("$AAPT" dump xmltree --file AndroidManifest.xml "$APK")
+          echo "$TREE" | grep -E "screenOrientation|hardwareAccelerated|largeHeap|glEsVersion" || true
+          # aapt2 prints the enum as an int: sensorLandscape == 0x6
+          echo "$TREE" | grep -qiE "screenOrientation.*0x6" \
+            || { echo "::error::the activity is not locked to landscape (screenOrientation 0x6 not found)"; exit 1; }
+          echo "$TREE" | grep -qiE "largeHeap.*(0xffffffff|0x1)" \
+            || { echo "::error::largeHeap is not enabled"; exit 1; }
 
           unzip -l "$APK" | grep -q "assets/public/index.html" \
             || { echo "::error::the web build is missing from the APK"; exit 1; }
