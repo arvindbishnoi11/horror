@@ -34,9 +34,18 @@ The same workflow builds the APK and attaches it to a GitHub Release, with insta
 
 Pushes to `main` also build a debug APK (artifact only, 30-day retention).
 
-**What the workflow does:** Node 22 → JDK 21 → Android SDK 35 → `npm ci` → `npm run build` →
+**What the workflow does:** Node 22 → JDK 21 → the runner's Android SDK 35 → `npm ci` → `npm run build` →
 `npx cap sync android` → `./gradlew assembleDebug` (plus `assembleRelease` if signing secrets exist) →
-upload artifact / release.
+**verify the APK** → upload artifact / release.
+
+The verification step opens the APK it just built and fails the run unless the package id is
+`com.forgottenward.game.debug`, the activity is orientation `6` (sensorLandscape), `index.html` uses *relative*
+asset paths, and all 28 glTF models (including every creature) are inside `assets/public`. That is the cheap
+version of "it installs and the ward is fully furnished"; a silent 404 in the WebView would fail the build
+instead of showing an empty room.
+
+The artifact is called `TheForgottenWard-apk-<version>` — `<version>` is `1.0.<run number>` for branch builds,
+the tag without `v` for tags, or whatever you typed for a manual run.
 
 ### Optional: sign the release APK
 
