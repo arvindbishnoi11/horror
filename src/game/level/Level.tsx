@@ -41,7 +41,8 @@ function FloorGeometry({ floor }: { floor: FloorDef }) {
   const quality = qualityPreset();
 
   const { wallGeom, floorGeom, ceilGeom } = useMemo(() => {
-    const walls = buildWalls(floor.id);
+    // walls run a little past the ceiling so no daylight leaks between storeys
+    const walls = buildWalls(floor.id).map((w) => ({ ...w, height: w.height + 0.62 }));
     const wallBoxesList: BoxSpec[] = [];
     for (const w of walls) {
       const boxes = wallBoxes([w], floor.y);

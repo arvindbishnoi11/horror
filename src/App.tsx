@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Component, useEffect, useRef, type ReactNode } from 'react';
 import { useGLTF, useProgress } from '@react-three/drei';
 import { ASSETS } from './data/assetManifest';
 import { useGame } from './systems/store';
@@ -13,6 +13,26 @@ import {
 } from './ui/Screens';
 
 const IN_GAME = new Set(['playing', 'paused', 'inventory', 'document', 'keypad', 'dead', 'ending']);
+
+/** If WebGL or the physics engine fails, say so instead of showing a black screen. */
+class SceneBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) { return { error }; }
+  componentDidCatch(error: Error) { console.error('[scene]', error); }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div className="scene-error">
+        <h2>The ward failed to load</h2>
+        <p>{this.state.error.message}</p>
+        <p className="muted">
+          This game needs WebGL 2. Check that hardware acceleration is on, then reload.
+        </p>
+        <button className="btn primary" onClick={() => window.location.reload()}>Reload</button>
+      </div>
+    );
+  }
+}
 
 export function App() {
   const phase = useGame((s) => s.phase);
@@ -138,7 +158,7 @@ export function App() {
 
   return (
     <div className={`app ${isTouch ? 'is-touch' : ''}`} ref={hostRef}>
-      {inGame ? <GameCanvas /> : null}
+      {inGame ? <SceneBoundary><GameCanvas /></SceneBoundary> : null}
 
       {phase === 'boot' ? <LoadingScreen /> : null}
       {phase === 'menu' ? <MainMenu /> : null}

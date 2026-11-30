@@ -491,3 +491,13 @@ code { font-family: ui-monospace, monospace; font-size: 0.88em; color: #b8a98a; 
 .is-touch .hud-bars { bottom: max(14px, env(safe-area-inset-bottom)); left: max(14px, env(safe-area-inset-left)); }
 .is-touch .stick { bottom: calc(72px + env(safe-area-inset-bottom)); left: max(18px, env(safe-area-inset-left)); }
 .is-touch .touch-actions { bottom: calc(64px + env(safe-area-inset-bottom)); right: max(12px, env(safe-area-inset-right)); }
+
+.scene-error {
+  position: absolute; inset: 0; z-index: 60;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  background: radial-gradient(circle at 50% 40%, #12090a, #04060a 70%);
+  text-align: center; padding: 24px;
+}
+.scene-error h2 { font-family: var(--serif); font-weight: 400; font-size: 26px; margin: 0; color: #d8cfc0; }
+.scene-error p { max-width: 520px; font-size: 13px; color: #b58989; line-height: 1.6; margin: 0; }
+.scene-error .btn { margin-top: 12px; }

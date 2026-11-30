@@ -92,7 +92,7 @@ export function Lighting() {
     // fog adapts to the storey, the room and the quality preset
     if (fogRef.current) {
       const room = roomAt(runtime.floor, runtime.pos.x, runtime.pos.z);
-      const base = runtime.floor === 0 && runtime.pos.z > 14 ? 0.028 : 0.046;
+      const base = runtime.floor === 0 && runtime.pos.z > 14 ? 0.013 : 0.046;
       const roomMul = room?.fog ?? 1;
       const target = base * roomMul * quality.fogDensity;
       fogRef.current.density += (target - fogRef.current.density) * Math.min(1, dt * 1.6);

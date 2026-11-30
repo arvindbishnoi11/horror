@@ -139,6 +139,18 @@ export function Player() {
     touchInput.lookX = 0;
     touchInput.lookY = 0;
 
+    // if something else moved runtime.pos (loading a save, respawn), follow it
+    {
+      const t0 = body.current.translation();
+      const moved = Math.hypot(t0.x - runtime.pos.x, t0.z - runtime.pos.z) > 3 ||
+        Math.abs(t0.y - CENTER_OFFSET - runtime.pos.y) > 3;
+      if (moved) {
+        body.current.setTranslation({ x: runtime.pos.x, y: runtime.pos.y + CENTER_OFFSET, z: runtime.pos.z }, true);
+        vel.current.set(0, 0, 0);
+        vy.current = 0;
+      }
+    }
+
     // movement -----------------------------------------------------------
     const inp = sampleInput();
     const fwd = new THREE.Vector3(-Math.sin(runtime.yaw), 0, -Math.cos(runtime.yaw));

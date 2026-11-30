@@ -229,11 +229,13 @@ export function GameCanvas() {
       frameloop="always"
       style={{ position: 'absolute', inset: 0 }}
     >
-      <Physics gravity={[0, -22, 0]} timeStep="vary" paused={paused} interpolate>
-        <Suspense fallback={null}>
-          <SceneContent />
-        </Suspense>
-      </Physics>
+      <Suspense fallback={null}>
+        <Physics gravity={[0, -22, 0]} timeStep="vary" paused={paused} interpolate>
+          <Suspense fallback={null}>
+            <SceneContent />
+          </Suspense>
+        </Physics>
+      </Suspense>
     </Canvas>
   );
 }
