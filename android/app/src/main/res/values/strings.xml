@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="app_name">The Forgotten Ward</string>
-    <string name="title_activity_main">The Forgotten Ward</string>
-    <string name="package_name">com.forgottenward.game</string>
-    <string name="custom_url_scheme">com.forgottenward.game</string>
-</resources>
